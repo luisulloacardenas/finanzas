@@ -61,32 +61,62 @@ async function api(accion, extra = {}) {
   if (!CONFIG.API_URL || CONFIG.API_URL.includes('PEGAR')) {
     throw new Error('Falta pegar la URL de Apps Script en config.js');
   }
-  const r = await fetch(CONFIG.API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // evita preflight CORS
-    body: JSON.stringify({ accion, id_usuario: S.user, pin: S.pin, ...extra })
-  });
-  const j = await r.json();
+  const ctl = new AbortController();
+  const corte = setTimeout(() => ctl.abort(), 30000);
+  let r;
+  try {
+    r = await fetch(CONFIG.API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // evita preflight CORS
+      body: JSON.stringify({ accion, id_usuario: S.user, pin: S.pin, ...extra }),
+      signal: ctl.signal
+    });
+  } catch (e) {
+    throw new Error(e.name === 'AbortError'
+      ? 'La hoja tardó demasiado en responder. Inténtalo de nuevo.'
+      : 'No hay conexión con la hoja. Revisa tu internet e inténtalo de nuevo.');
+  } finally { clearTimeout(corte); }
+  let j;
+  try { j = await r.json(); } catch (e) {
+    throw new Error('La hoja respondió algo inesperado. Revisa que el Apps Script esté publicado con acceso para "Cualquier usuario".');
+  }
   if (!j.ok) throw new Error(j.error || 'Error desconocido');
   return j;
 }
 
+// Siempre hay una sola pantalla visible: splash, login, app o fallo
+function pantalla(cual) {
+  ['splash', 'login', 'app', 'fallo'].forEach(id => { $('#' + id).hidden = id !== cual; });
+}
+function mostrarFallo(e) {
+  $('#falloTexto').textContent = e.message;
+  pantalla('fallo');
+}
+$('#btnReintentar').onclick = () => init();
+
 /* ============ Entrada ============ */
 async function init() {
+  pantalla('splash');
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-  try { S.users = (await api('usuarios')).usuarios; } catch (e) { toast(e.message, true); }
   let guardada = null;
   try { guardada = JSON.parse(localStorage.getItem('fh_sesion') || 'null'); } catch (e) { /* ignorar */ }
   if (guardada) {
+    // Con sesión guardada se entra directo (una sola llamada a la hoja)
     S.user = guardada.user; S.pin = guardada.pin;
-    try { await entrar(); return; } catch (e) { try { localStorage.removeItem('fh_sesion'); } catch (_) { /* ignorar */ } }
+    try { await entrar(); return; } catch (e) {
+      if (/PIN incorrecto/.test(e.message)) {
+        // Cambiaron el PIN: hay que volver a entrar. Un corte de internet NO borra la sesión.
+        try { localStorage.removeItem('fh_sesion'); } catch (_) { /* ignorar */ }
+        S.user = S.pin = null;
+      } else { mostrarFallo(e); return; }
+    }
   }
+  try { S.users = (await api('usuarios')).usuarios; } catch (e) { mostrarFallo(e); return; }
   mostrarLogin();
 }
 
 function mostrarLogin() {
-  $('#app').hidden = true;
-  $('#login').hidden = false;
+  pantalla('login');
   const cont = $('#quien');
   cont.innerHTML = S.users.map(u =>
     `<button type="button" class="persona" data-id="${esc(u.id_usuario)}">${avatar(u.id_usuario, u.nombre)}<span>${esc(u.nombre)}</span></button>`).join('');
@@ -119,8 +149,7 @@ async function entrar() {
   S.hogar = j.nombre_hogar || 'Los Watos';
   S.mesActual = j.mes_actual;
   S.mes = S.mes || j.mes_actual;
-  $('#login').hidden = true;
-  $('#app').hidden = false;
+  pantalla('app');
   $('#hTitulo').textContent = S.hogar;
   $('#btnSalir').innerHTML = avatar(S.user, S.nombre, true);
   await cargar();
@@ -135,17 +164,29 @@ $('#btnSalir').onclick = async () => {
 
 $('#mesSel').onchange = async ev => { S.mes = ev.target.value; await cargar(); };
 
+// Botón de actualizar, y actualización automática al volver a la app (si pasó más de 1 minuto).
+// No se refresca mientras se está llenando un formulario, para no borrar lo escrito.
+$('#btnActualizar').onclick = async () => { if (await cargar(true)) toast('Datos actualizados ✓'); };
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && S.user && S.data && S.tab !== 'registrar' &&
+      Date.now() - (S.ultimaCarga || 0) > 60000) cargar(true);
+});
+
 document.querySelectorAll('nav button').forEach(b => {
   b.onclick = () => { S.tab = b.dataset.t; render(); window.scrollTo(0, 0); };
 });
 
-async function cargar() {
+// silencioso = actualización en segundo plano: si falla, solo avisa y deja lo que ya se ve
+async function cargar(silencioso) {
   try {
     S.data = await api('dashboard', { mes: S.mes });
     S.mes = S.data.mes;
+    S.ultimaCarga = Date.now();
     render();
+    return true;
   } catch (e) {
     toast(e.message, true);
+    if (silencioso) return false;
     $('#view').innerHTML = `<div class="card"><h2>No se pudo cargar</h2><p class="suave">${esc(e.message)}</p><button class="btn" onclick="cargar()">Reintentar</button></div>`;
   }
 }

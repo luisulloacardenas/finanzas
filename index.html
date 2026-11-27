@@ -141,6 +141,16 @@ nav button.mas.on svg{background:var(--azulejo-osc)}
 @keyframes sube{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.hoja{animation:none}html{scroll-behavior:auto}}
 
+/* Pantalla de espera y de error: siempre hay algo visible mientras la hoja responde */
+#splash{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:100vh;min-height:100dvh;color:var(--suave);font-weight:700}
+#splash p{margin:0}
+#splash .casa{width:120px;margin:0;filter:none}
+#splash .casa .techo{height:56px}
+#splash .casa .cuerpo{height:40px;padding:0;position:relative}
+#splash .casa .cuerpo::after{content:"";position:absolute;left:50%;bottom:0;width:22px;height:28px;margin-left:-11px;background:var(--azulejo);border-radius:11px 11px 0 0}
+#fallo{max-width:420px;margin:0 auto;padding:max(56px,env(safe-area-inset-top)) 16px}
+.yo svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
 /* Entrada */
 #login{max-width:420px;margin:0 auto;padding:max(36px,env(safe-area-inset-top)) 22px 40px;text-align:center}
 #login .casa{width:150px;margin:0 auto 6px;filter:none}
@@ -158,6 +168,19 @@ nav button.mas.on svg{background:var(--azulejo-osc)}
 </style>
 </head>
 <body>
+
+<div id="splash" role="status">
+  <div class="casa" aria-hidden="true"><div class="techo"></div><div class="cuerpo"></div></div>
+  <p>Abriendo la casa…</p>
+</div>
+
+<div id="fallo" hidden>
+  <div class="card">
+    <h2>No pudimos abrir la casa</h2>
+    <p class="suave" id="falloTexto"></p>
+    <button class="btn" id="btnReintentar" type="button">Reintentar</button>
+  </div>
+</div>
 
 <div id="login" hidden>
   <div class="casa" aria-hidden="true"><div class="techo"></div><div class="cuerpo"></div></div>
@@ -179,6 +202,7 @@ nav button.mas.on svg{background:var(--azulejo-osc)}
         <h1 id="hTitulo">Los Watos</h1>
       </div>
       <select id="mesSel" aria-label="Mes"></select>
+      <button class="yo" id="btnActualizar" aria-label="Actualizar datos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5"/></svg></button>
       <button class="yo" id="btnSalir" aria-label="Mi cuenta"></button>
     </header>
     <div class="azulejos" aria-hidden="true"></div>

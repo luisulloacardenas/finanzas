@@ -1,5 +1,5 @@
 // Service worker: la app abre rápido y se actualiza sola (red primero, caché de respaldo)
-const CACHE = 'finanzas-hogar-v2';
+const CACHE = 'finanzas-hogar-v3';
 const ASSETS = ['./', 'index.html', 'app.js', 'config.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

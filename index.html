@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Finanzas Hogar</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2F6F73">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papel:#FBF8F3; --tarjeta:#FFFFFF; --tinta:#2B2A28; --suave:#6F6A62; --linea:#EAE3D8;
+  --azulejo:#2F6F73; --azulejo-osc:#1F4F53; --sobre-azulejo:#FFFFFF;
+  --menta:#DCEFE4; --manteca:#FFE7A3; --arena:#F6E8D6; --cielo:#DCEAF5; --rosa:#FADBD8;
+  --tomate:#C94A34; --verde:#2A7F5B; --sombra:rgba(47,111,115,.14);
+  --display:"Baloo 2","Nunito",ui-rounded,"SF Pro Rounded",system-ui,sans-serif;
+  --texto:"Nunito",ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --papel:#171A19; --tarjeta:#222625; --tinta:#F1EEE8; --suave:#A9A39A; --linea:#343A37;
+    --azulejo:#4FA3A8; --azulejo-osc:#2F6F73; --sobre-azulejo:#0F2A2C;
+    --menta:#21392F; --manteca:#4B4220; --arena:#3A3228; --cielo:#223446; --rosa:#4B2B28;
+    --tomate:#FF8C74; --verde:#6FD0A2; --sombra:rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.5 var(--texto)}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--azulejo);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15}
+h2{font-size:19px;font-weight:700;margin-bottom:10px}
+.suave,small{color:var(--suave)}
+small{font-size:13px}
+
+/* Cabecera con franja de azulejos */
+.cabecera{position:sticky;top:0;z-index:6}
+.top{background:var(--azulejo);color:var(--sobre-azulejo);padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;display:flex;gap:10px;align-items:center}
+.marca{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.marca svg{width:26px;height:26px;flex:none}
+.marca h1{font-size:21px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top select{background:rgba(255,255,255,.2);color:inherit;border:0;border-radius:999px;padding:7px 12px;font-weight:700;max-width:46%}
+.top select option{color:#000}
+.yo{border:0;background:none;padding:0;cursor:pointer}
+.azulejos{height:12px;background:radial-gradient(circle at 50% 50%,var(--manteca) 0 2.6px,transparent 3px) 0 0/16px 12px,var(--azulejo-osc)}
+
+main{max-width:640px;margin:0 auto;padding:18px 14px 110px}
+.card{background:var(--tarjeta);border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 2px 0 var(--linea),0 10px 24px -14px var(--sombra)}
+
+/* Casa: el momento memorable de la pantalla de inicio */
+.casa{margin:4px 0 18px;filter:drop-shadow(0 12px 14px var(--sombra))}
+.techo{height:62px;margin:0 -6px;background:var(--azulejo);clip-path:polygon(50% 0,100% 100%,0 100%);position:relative}
+.cuerpo{background:var(--manteca);padding:16px 20px 20px;text-align:center;border-radius:0 0 26px 26px}
+.casa.neg .cuerpo{background:var(--rosa)}
+.saludo{margin:0;font-weight:700}
+.monto{font-family:var(--display);font-size:46px;font-weight:800;line-height:1.1;margin:2px 0 8px;letter-spacing:-.5px}
+.casa.neg .monto{color:var(--tomate)}
+.bar{height:10px;background:rgba(0,0,0,.09);border-radius:99px;overflow:hidden}
+.bar b{display:block;height:100%;border-radius:99px;background:var(--azulejo)}
+.cuerpo small{color:var(--tinta);opacity:.75;display:block;margin-top:8px}
+.sello{display:inline-block;background:var(--azulejo);color:var(--sobre-azulejo);font-weight:800;font-size:13px;border-radius:99px;padding:2px 12px;margin-top:8px}
+
+/* Datos del mes */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{border-radius:18px;padding:12px 14px}
+.stat span{display:block;font-size:13px;color:var(--suave);font-weight:600}
+.stat strong{font-family:var(--display);font-size:21px;font-weight:700}
+.stat.entra{background:var(--menta)} .stat.sale{background:var(--arena)} .stat.guarda{background:var(--cielo)}
+.entra strong{color:var(--verde)}
+
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.row i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
+.cat{margin:14px 0}
+.cat .bar b{background:currentColor}
+.vacio{color:var(--suave);margin:4px 0}
+
+/* Cuentas entre ustedes */
+.duo{display:flex;align-items:center;gap:8px;margin:14px 0 4px}
+.av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:21px;color:#fff}
+.av.chico{width:34px;height:34px;font-size:16px}
+.puente{flex:1;text-align:center;position:relative}
+.puente b{font-family:var(--display);font-size:25px;font-weight:800;display:block;line-height:1.1}
+.puente svg{width:100%;height:14px;display:block;color:var(--suave)}
+.paga{text-align:center;font-weight:700;margin:2px 0 4px}
+.cruce{text-align:center;margin:0 0 4px}
+.hecho{display:block;text-align:center;font-weight:800;color:var(--verde);margin-top:10px}
+.pago{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--linea);margin-top:12px}
+
+/* Botones */
+.btn{display:block;width:100%;margin-top:14px;padding:13px 16px;border:0;border-radius:999px;background:var(--azulejo);color:var(--sobre-azulejo);font-weight:800;font-size:16px;cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.55}
+.btn.suave{background:var(--linea);color:var(--tinta)}
+.btn.aviso{background:var(--tomate);color:#fff}
+.mini{background:none;border:0;color:var(--tomate);font-weight:700;font-size:13px;padding:2px 0;cursor:pointer}
+
+/* Formularios */
+label{display:block;font-size:14px;font-weight:700;margin:14px 0 5px}
+input[type=text],input[type=number],input[type=date],input[type=search],input[type=password],select.f{width:100%;padding:12px 14px;border:2px solid var(--linea);border-radius:14px;background:var(--papel);font-size:16px}
+input:focus,select.f:focus{border-color:var(--azulejo);outline:0}
+.chk{display:flex;align-items:center;gap:10px;font-weight:600;margin:16px 0 4px}
+.chk input{width:22px;height:22px;accent-color:var(--azulejo)}
+.seg{display:flex;background:var(--linea);border-radius:999px;padding:4px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:none;padding:9px;border-radius:999px;font-weight:800;color:var(--suave);cursor:pointer}
+.seg button.on{background:var(--tarjeta);color:var(--tinta);box-shadow:0 1px 4px var(--sombra)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Listas */
+.item{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--linea)}
+.item:last-child{border-bottom:0}
+.item .l{flex:1;min-width:0}
+.item .t{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .r{text-align:right;white-space:nowrap;font-family:var(--display);font-size:18px;font-weight:700}
+.tag{display:inline-block;font-size:12px;font-weight:700;background:var(--linea);border-radius:99px;padding:1px 9px;margin:3px 4px 0 0;color:var(--suave)}
+.tag.c{background:var(--menta);color:var(--verde)}
+.ing{color:var(--verde)}
+.chart{position:relative;height:250px}
+.pie{margin-top:8px}
+
+/* Navegación inferior */
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--tarjeta);display:flex;align-items:flex-end;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);box-shadow:0 -6px 20px -10px var(--sombra);z-index:6}
+nav button{flex:1;background:none;border:0;padding:6px 2px 2px;color:var(--suave);font-size:12px;font-weight:700;cursor:pointer}
+nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--azulejo)}
+nav button.mas svg{width:52px;height:52px;padding:13px;margin-top:-26px;background:var(--azulejo);color:var(--sobre-azulejo);border-radius:50%;box-shadow:0 8px 14px -6px var(--sombra);stroke-width:2.5}
+nav button.mas.on svg{background:var(--azulejo-osc)}
+
+/* Aviso y confirmaciones */
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--tinta);color:var(--papel);padding:11px 18px;border-radius:999px;font-weight:700;z-index:30;max-width:92%;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1} #toast.err{background:var(--tomate);color:#fff}
+#modal{position:fixed;inset:0;background:rgba(20,20,20,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.hoja{background:var(--tarjeta);width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 20px);animation:sube .2s ease-out}
+.hoja h3{font-size:21px;margin-bottom:6px}
+.hoja p{margin:0 0 6px;color:var(--suave)}
+@keyframes sube{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.hoja{animation:none}html{scroll-behavior:auto}}
+
+/* Entrada */
+#login{max-width:420px;margin:0 auto;padding:max(36px,env(safe-area-inset-top)) 22px 40px;text-align:center}
+#login .casa{width:150px;margin:0 auto 6px;filter:none}
+#login .casa .techo{height:70px}
+#login .casa .cuerpo{height:48px;padding:0;position:relative}
+#login .casa .cuerpo::after{content:"";position:absolute;left:50%;bottom:0;width:26px;height:34px;margin-left:-13px;background:var(--azulejo);border-radius:13px 13px 0 0}
+#login h1{font-size:32px;font-weight:800;margin-top:10px}
+#login p{color:var(--suave);margin:6px 0 18px}
+.personas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.persona{background:var(--tarjeta);border:3px solid transparent;border-radius:22px;padding:14px 18px;min-width:128px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800;box-shadow:0 8px 18px -12px var(--sombra)}
+.persona.on{border-color:var(--azulejo)}
+.persona .av{width:58px;height:58px;font-size:26px}
+#login form{text-align:left;margin-top:18px}
+.cargando{text-align:center;padding:48px;color:var(--suave)}
+</style>
+</head>
+<body>
+
+<div id="login" hidden>
+  <div class="casa" aria-hidden="true"><div class="techo"></div><div class="cuerpo"></div></div>
+  <h1>Bienvenidos a casa</h1>
+  <p>Elige quién eres para ver las cuentas.</p>
+  <form id="fLogin" autocomplete="off">
+    <div class="personas" id="quien"></div>
+    <label for="pin">Tu PIN</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Escríbelo aquí">
+    <button class="btn" type="submit">Entrar</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <div class="cabecera">
+    <header class="top">
+      <div class="marca">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <h1 id="hTitulo">Los Watos</h1>
+      </div>
+      <select id="mesSel" aria-label="Mes"></select>
+      <button class="yo" id="btnSalir" aria-label="Mi cuenta"></button>
+    </header>
+    <div class="azulejos" aria-hidden="true"></div>
+  </div>
+  <main id="view"><div class="cargando">Abriendo la casa…</div></main>
+  <nav>
+    <button data-t="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+    <button data-t="graficos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>Gráficos</button>
+    <button data-t="registrar" class="mas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Anotar</button>
+    <button data-t="ahorro"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>Ahorro</button>
+    <button data-t="historial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Historial</button>
+  </nav>
+</div>
+
+<div id="modal" hidden><div class="hoja" role="dialog" aria-modal="true" aria-labelledby="mTitulo"><h3 id="mTitulo"></h3><p id="mTexto"></p><div id="mBtns"></div></div></div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
